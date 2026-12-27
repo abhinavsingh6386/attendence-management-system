@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load custom_tags %}{% block title %}Mark Attendance | AttendEase{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">DAILY RECORD</p><h1>Mark Attendance</h1><p class="muted">Choose a subject and date, then mark each student.</p></div></div>
+<div class="panel">
+<form method="get" class="filter-form"><div><label>Subject</label><select name="subject" required><option value="">Select subject</option>{% for s in subjects %}<option value="{{ s.id }}" {% if selected_subject == s.id|stringformat:"s" %}selected{% endif %}>{{ s.code }} - {{ s.name }}</option>{% endfor %}</select></div><div><label>Date</label><input type="date" name="date" value="{{ selected_date }}" required></div><button class="secondary">Load Students</button></form>
+{% if selected_subject %}
+<form method="post">{% csrf_token %}<input type="hidden" name="subject" value="{{ selected_subject }}"><input type="hidden" name="date" value="{{ selected_date }}">
+<div class="panel-heading"><h2>Student Attendance</h2><span class="count">{{ students|length }} students</span></div>
+<div class="table-wrap"><table><thead><tr><th>Roll No.</th><th>Student Name</th><th>Present</th><th>Absent</th></tr></thead><tbody>
+{% for student in students %}<tr><td>{{ student.roll_number }}</td><td><b>{{ student.name }}</b></td>
+<td><label class="radio-label"><input type="radio" name="student_{{ student.id }}" value="P" {% if existing|get_item:student.id == "P" or not existing|get_item:student.id %}checked{% endif %}> Present</label></td>
+<td><label class="radio-label"><input type="radio" name="student_{{ student.id }}" value="A" {% if existing|get_item:student.id == "A" %}checked{% endif %}> Absent</label></td></tr>
+{% empty %}<tr><td colspan="4" class="empty">Please add students first.</td></tr>{% endfor %}
+</tbody></table></div>{% if students %}<button class="primary save-btn">Save Attendance</button>{% endif %}</form>
+{% else %}<p class="empty">Select a subject and date, then click Load Students.</p>{% endif %}
+</div>
+{% endblock %}
